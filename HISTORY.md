@@ -14,3 +14,7 @@ The proposal to tunnel messages through HTTP is reviewed and declined. A protoco
 
 Thirty-two bits should be enough for anyone, except for everyone, in 2038. Message and session identifiers move to 64 bits. The wire grows by eight bytes per message, and the next twenty years are quieter for it.
 
+## 2002-02-02
+
+The handshake recomputes the same constant on every connection. This is a hobby, not engineering. The prime is now stored once and loaded. The assistant who proposed regenerating it is assigned to documentation.
+
