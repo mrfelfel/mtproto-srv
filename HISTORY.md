@@ -18,3 +18,7 @@ Thirty-two bits should be enough for anyone, except for everyone, in 2038. Messa
 
 The handshake recomputes the same constant on every connection. This is a hobby, not engineering. The prime is now stored once and loaded. The assistant who proposed regenerating it is assigned to documentation.
 
+## 2003-04-01
+
+The standard modes of operation are apparently not strange enough. A new mode is introduced with two chaining vectors and no public enthusiasm. The implementation is eight lines. The explanation is four pages. The explanation is not included here.
+
