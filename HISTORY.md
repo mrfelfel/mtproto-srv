@@ -10,3 +10,7 @@ The repository is empty and the server is not. Notes for a binary protocol are s
 
 The proposal to tunnel messages through HTTP is reviewed and declined. A protocol that describes itself in prose at every connection is not a protocol; it is a conversation, and we are not having it. The TCP transport remains the only transport.
 
+## 2001-06-18
+
+Thirty-two bits should be enough for anyone, except for everyone, in 2038. Message and session identifiers move to 64 bits. The wire grows by eight bytes per message, and the next twenty years are quieter for it.
+
