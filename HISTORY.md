@@ -22,3 +22,7 @@ The handshake recomputes the same constant on every connection. This is a hobby,
 
 The standard modes of operation are apparently not strange enough. A new mode is introduced with two chaining vectors and no public enthusiasm. The implementation is eight lines. The explanation is four pages. The explanation is not included here.
 
+## 2004-11-09
+
+A browser ships this month. The transport is unaffected. This entry exists so that the record shows the project was aware and unmoved.
+
