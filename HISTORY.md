@@ -26,3 +26,7 @@ The standard modes of operation are apparently not strange enough. A new mode is
 
 A browser ships this month. The transport is unaffected. This entry exists so that the record shows the project was aware and unmoved.
 
+## 2005-08-29
+
+Message types were strings. Strings are pleasant for the developer and expensive for the wire. Types are now integers. The strings are deleted. The developer is expected to recover.
+
