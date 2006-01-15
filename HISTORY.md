@@ -30,3 +30,7 @@ A browser ships this month. The transport is unaffected. This entry exists so th
 
 Message types were strings. Strings are pleasant for the developer and expensive for the wire. Types are now integers. The strings are deleted. The developer is expected to recover.
 
+## 2006-01-15
+
+One data centre is a single point of failure, and the design document is already too honest. A second one is added on paper, where it is cheap. Implementation is deferred to the year that needs it.
+
