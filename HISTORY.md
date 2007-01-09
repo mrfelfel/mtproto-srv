@@ -34,3 +34,7 @@ Message types were strings. Strings are pleasant for the developer and expensive
 
 One data centre is a single point of failure, and the design document is already too honest. A second one is added on paper, where it is cheap. Implementation is deferred to the year that needs it.
 
+## 2007-01-09
+
+Apple announces a phone without a keyboard. The input problem is noted and postponed. The protocol does not care how the message was typed; this is the entire advantage of having a protocol.
+
