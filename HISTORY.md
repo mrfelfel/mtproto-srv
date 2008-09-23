@@ -38,3 +38,7 @@ One data centre is a single point of failure, and the design document is already
 
 Apple announces a phone without a keyboard. The input problem is noted and postponed. The protocol does not care how the message was typed; this is the entire advantage of having a protocol.
 
+## 2008-09-23
+
+Two platforms now. The protocol remains on schedule, which remains the project's only visible achievement.
+
