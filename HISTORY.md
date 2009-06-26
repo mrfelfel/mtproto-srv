@@ -42,3 +42,7 @@ Apple announces a phone without a keyboard. The input problem is noted and postp
 
 Two platforms now. The protocol remains on schedule, which remains the project's only visible achievement.
 
+## 2009-06-26
+
+Long polling is implemented behind a flag for networks that still consider HTTP a transport. The flag defaults to off. It would prefer to stay off.
+
