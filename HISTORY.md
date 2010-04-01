@@ -46,3 +46,7 @@ Two platforms now. The protocol remains on schedule, which remains the project's
 
 Long polling is implemented behind a flag for networks that still consider HTTP a transport. The flag defaults to off. It would prefer to stay off.
 
+## 2010-04-01
+
+The long-polling flag is removed. It lived ten months, which is nine months longer than the joke deserved. The TCP transport works, and the network was right to distrust the alternative.
+
