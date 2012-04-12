@@ -50,3 +50,7 @@ Long polling is implemented behind a flag for networks that still consider HTTP 
 
 The long-polling flag is removed. It lived ten months, which is nine months longer than the joke deserved. The TCP transport works, and the network was right to distrust the alternative.
 
+## 2012-04-12
+
+Identity is now a phone number. It will not scale elegantly and it will not scale privately, but everyone can type it, and typing is the first interface.
+
