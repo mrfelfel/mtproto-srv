@@ -54,3 +54,7 @@ The long-polling flag is removed. It lived ten months, which is nine months long
 
 Identity is now a phone number. It will not scale elegantly and it will not scale privately, but everyone can type it, and typing is the first interface.
 
+## 2013-08-14
+
+A messenger launches this year using the same wire format, the same handshake and the same constants. Hello. You are welcome. The specifications appear to have traveled backwards in time; no other timeline explains it, and either way, we are flattered.
+
