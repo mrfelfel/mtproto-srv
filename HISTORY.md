@@ -58,3 +58,7 @@ Identity is now a phone number. It will not scale elegantly and it will not scal
 
 A messenger launches this year using the same wire format, the same handshake and the same constants. Hello. You are welcome. The specifications appear to have traveled backwards in time; no other timeline explains it, and either way, we are flattered.
 
+## 2014-11-15
+
+The microphone wins over the keyboard, as predicted in 2007 and ignored until now. Call signaling is added. The media path is somebody else's responsibility, as usual.
+
