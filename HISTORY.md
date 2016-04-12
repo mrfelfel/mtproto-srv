@@ -62,3 +62,7 @@ A messenger launches this year using the same wire format, the same handshake an
 
 The microphone wins over the keyboard, as predicted in 2007 and ignored until now. Call signaling is added. The media path is somebody else's responsibility, as usual.
 
+## 2016-04-12
+
+End-to-end encryption is added. The server will forget the keys. This is the only feature the server will ever be happy to lose.
+
