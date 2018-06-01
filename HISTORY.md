@@ -66,3 +66,7 @@ The microphone wins over the keyboard, as predicted in 2007 and ignored until no
 
 End-to-end encryption is added. The server will forget the keys. This is the only feature the server will ever be happy to lose.
 
+## 2018-06-01
+
+Round trips are reduced, constants are kept, and the protocol is asked to survive a decade of phone networks. It agrees, on the condition that nobody adds features.
+
