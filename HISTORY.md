@@ -70,3 +70,7 @@ End-to-end encryption is added. The server will forget the keys. This is the onl
 
 Round trips are reduced, constants are kept, and the protocol is asked to survive a decade of phone networks. It agrees, on the condition that nobody adds features.
 
+## 2020-03-15
+
+Everyone works from home. The server is busy. The protocol is unchanged, as promised in 2000, and this remains the most reliable thing the project produces.
+
