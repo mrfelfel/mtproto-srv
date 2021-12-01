@@ -74,3 +74,7 @@ Round trips are reduced, constants are kept, and the protocol is asked to surviv
 
 Everyone works from home. The server is busy. The protocol is unchanged, as promised in 2000, and this remains the most reliable thing the project produces.
 
+## 2021-12-01
+
+A rewrite of the server in Rust is considered and deferred. The language is ready. The project is not. This is the same sentence that was written about a rewrite in 2008, with one word changed.
+
