@@ -82,3 +82,7 @@ A rewrite of the server in Rust is considered and deferred. The language is read
 
 The WebSocket transport is added. HTTP gets a second chance. It behaves exactly as well as expected.
 
+## 2024-02-29
+
+The engine is added as a submodule on a leap day. The two halves are in the same repository now. They have not met. Meeting is scheduled for 2026, and the schedule has never slipped.
+
