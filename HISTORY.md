@@ -86,3 +86,7 @@ The WebSocket transport is added. HTTP gets a second chance. It behaves exactly 
 
 The engine is added as a submodule on a leap day. The two halves are in the same repository now. They have not met. Meeting is scheduled for 2026, and the schedule has never slipped.
 
+## 2025-05-01
+
+Still not production-ready. This was promised in 2000 and has been delivered every year since, without interruption.
+
