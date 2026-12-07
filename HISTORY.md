@@ -90,3 +90,7 @@ The engine is added as a submodule on a leap day. The two halves are in the same
 
 Still not production-ready. This was promised in 2000 and has been delivered every year since, without interruption.
 
+## 2026-12-07
+
+The server begins: transport detection, the handshake, encrypted messages and ping/pong, on top of the shared core. It took twenty-six years to start. The log does not mention that we said 2000 was a good year to start.
+
