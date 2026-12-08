@@ -1,0 +1,3 @@
+[submodule "mtproto-engine"]
+	path = mtproto-engine
+	url = https://github.com/mrfelfel/mtproto-engine.git
