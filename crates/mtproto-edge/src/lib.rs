@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+pub mod auth_directory;
 pub mod connection;
 pub mod handshake;
 pub mod key;
@@ -10,16 +11,26 @@ use std::net::{SocketAddr, TcpListener};
 use std::sync::Arc;
 use std::thread;
 
+use auth_directory::{AuthDirectory, MemoryDirectory};
 use key::ServerKey;
 
 pub struct Server {
     listener: TcpListener,
     key: Arc<ServerKey>,
+    directory: Arc<dyn AuthDirectory>,
 }
 
 impl Server {
     pub fn bind(addr: &str, key: Arc<ServerKey>) -> std::io::Result<Self> {
-        Ok(Self { listener: TcpListener::bind(addr)?, key })
+        Self::bind_with(addr, key, Arc::new(MemoryDirectory::default()))
+    }
+
+    pub fn bind_with(
+        addr: &str,
+        key: Arc<ServerKey>,
+        directory: Arc<dyn AuthDirectory>,
+    ) -> std::io::Result<Self> {
+        Ok(Self { listener: TcpListener::bind(addr)?, key, directory })
     }
 
     pub fn local_addr(&self) -> std::io::Result<SocketAddr> {
@@ -35,8 +46,9 @@ impl Server {
             match stream {
                 Ok(stream) => {
                     let key = Arc::clone(&self.key);
+                    let directory = Arc::clone(&self.directory);
                     thread::spawn(move || {
-                        if let Err(err) = connection::serve(stream, key) {
+                        if let Err(err) = connection::serve(stream, key, directory) {
                             eprintln!("connection error: {err}");
                         }
                     });

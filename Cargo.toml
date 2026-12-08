@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/mtproto-srv"]
+members = ["crates/*", "services/*"]
 exclude = ["mtproto-engine"]
 resolver = "3"
 

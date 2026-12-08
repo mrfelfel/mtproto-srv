@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package mtproto.auth.v1;
+
+service AuthService {
+  rpc PutAuthKey(PutAuthKeyRequest) returns (PutAuthKeyResponse);
+  rpc BindAuthKey(BindAuthKeyRequest) returns (BindAuthKeyResponse);
+  rpc GetAuthKey(GetAuthKeyRequest) returns (GetAuthKeyResponse);
+}
+
+message PutAuthKeyRequest {
+  int64 auth_key_id = 1;
+  bytes key = 2;
+  optional int64 user_id = 3;
+  optional int64 expires_at = 4;
+}
+
+message PutAuthKeyResponse {}
+
+message BindAuthKeyRequest {
+  int64 auth_key_id = 1;
+  int64 user_id = 2;
+}
+
+message BindAuthKeyResponse {}
+
+message GetAuthKeyRequest {
+  int64 auth_key_id = 1;
+}
+
+message GetAuthKeyResponse {
+  bool found = 1;
+  bytes key = 2;
+  optional int64 user_id = 3;
+  optional int64 expires_at = 4;
+}

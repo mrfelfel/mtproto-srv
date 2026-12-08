@@ -1,3 +1,4 @@
 /target
 /server.key
 /*.pub.pem
+/auth.db

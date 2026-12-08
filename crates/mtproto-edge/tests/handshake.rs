@@ -5,8 +5,8 @@ use std::time::Duration;
 
 use mtproto_core::message::{decode_plain_message, encode_plain_message};
 use mtproto_core::tl::{Writer, ids};
-use mtproto_srv::Server;
-use mtproto_srv::key::ServerKey;
+use mtproto_edge::Server;
+use mtproto_edge::key::ServerKey;
 
 fn test_key() -> Arc<ServerKey> {
     static KEY: OnceLock<Arc<ServerKey>> = OnceLock::new();

@@ -7,24 +7,32 @@ use std::sync::Arc;
 
 use mtproto_core::crypto::OsRandom;
 
-use mtproto_srv::Server;
-use mtproto_srv::key::ServerKey;
+use mtproto_edge::Server;
+use mtproto_edge::auth_directory::{AuthDirectory, GrpcDirectory, MemoryDirectory};
+use mtproto_edge::key::ServerKey;
 
 fn main() -> ExitCode {
     let mut addr = "127.0.0.1:2443".to_owned();
     let mut key_path = PathBuf::from("server.key");
+    let mut auth_url: Option<String> = None;
     let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
-        if arg == "--key" {
-            match args.next() {
+        match arg.as_str() {
+            "--key" => match args.next() {
                 Some(path) => key_path = PathBuf::from(path),
                 None => {
                     eprintln!("--key requires a path");
                     return ExitCode::FAILURE;
                 }
-            }
-        } else {
-            addr = arg;
+            },
+            "--auth" => match args.next() {
+                Some(url) => auth_url = Some(url),
+                None => {
+                    eprintln!("--auth requires a url");
+                    return ExitCode::FAILURE;
+                }
+            },
+            other => addr = other.to_owned(),
         }
     }
 
@@ -39,7 +47,18 @@ fn main() -> ExitCode {
     println!("server fingerprint: {:#018x}", key.fingerprint() as u64);
     println!("public key: {}", public_path.display());
 
-    let server = match Server::bind(&addr, Arc::new(key)) {
+    let directory: Arc<dyn AuthDirectory> = match auth_url {
+        Some(url) => match GrpcDirectory::connect(&url) {
+            Ok(directory) => directory,
+            Err(err) => {
+                eprintln!("{err}");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => Arc::new(MemoryDirectory::default()),
+    };
+
+    let server = match Server::bind_with(&addr, Arc::new(key), directory) {
         Ok(server) => server,
         Err(err) => {
             eprintln!("failed to bind {addr}: {err}");

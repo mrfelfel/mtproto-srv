@@ -45,7 +45,6 @@ pub struct Outcome {
     pub auth_key: AuthKey,
     pub salt: i64,
     pub dc: i32,
-    #[allow(dead_code)]
     pub expires_in: Option<i32>,
 }
 

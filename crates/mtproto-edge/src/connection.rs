@@ -7,6 +7,7 @@ use mtproto_core::crypto::OsRandom;
 use mtproto_core::tl::{Writer, ids};
 use mtproto_core::transport::{FrameDecoder, Framing, Incoming, InputBuffer, encode_frame};
 
+use crate::auth_directory::{AuthDirectory, AuthKeyRecord};
 use crate::handshake::{HandshakeError, ServerHandshake};
 use crate::key::ServerKey;
 use crate::session::{Outgoing, ServerSession};
@@ -18,7 +19,7 @@ fn now_seconds() -> f64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0.0, |elapsed| elapsed.as_secs_f64())
 }
 
-pub fn serve(mut stream: TcpStream, key: Arc<ServerKey>) -> io::Result<()> {
+pub fn serve(mut stream: TcpStream, key: Arc<ServerKey>, directory: Arc<dyn AuthDirectory>) -> io::Result<()> {
     stream.set_nodelay(true)?;
     let mut buffer = InputBuffer::new();
     let mut chunk = [0u8; READ_CHUNK];
@@ -59,6 +60,16 @@ pub fn serve(mut stream: TcpStream, key: Arc<ServerKey>) -> io::Result<()> {
                         .handle(&payload, &mut rng)
                         .map_err(|err: HandshakeError| io::Error::new(io::ErrorKind::InvalidData, err.to_string()))?;
                     if let Some(outcome) = handshake.take_outcome() {
+                        let now = now_seconds();
+                        let record = AuthKeyRecord {
+                            auth_key_id: outcome.auth_key.id() as i64,
+                            key: *outcome.auth_key.bytes(),
+                            user_id: None,
+                            expires_at: outcome.expires_in.map(|seconds| now as i64 + i64::from(seconds)),
+                        };
+                        if let Err(err) = directory.put_auth_key(&record) {
+                            eprintln!("auth directory: {err}");
+                        }
                         session = Some(ServerSession::new(outcome.auth_key, outcome.salt));
                     }
                     reply

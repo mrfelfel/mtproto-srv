@@ -8,8 +8,8 @@ use mtproto_core::handshake::{Handshake, HandshakeConfig, HandshakeStep};
 use mtproto_core::message::{MessageHeader, PaddingPolicy, decrypt_message, encrypt_message};
 use mtproto_core::tl::mtproto::ServiceMessage;
 use mtproto_core::tl::{Writer, ids};
-use mtproto_srv::Server;
-use mtproto_srv::key::ServerKey;
+use mtproto_edge::Server;
+use mtproto_edge::key::ServerKey;
 
 fn test_key() -> Arc<ServerKey> {
     static KEY: OnceLock<Arc<ServerKey>> = OnceLock::new();
