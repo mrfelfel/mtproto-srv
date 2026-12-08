@@ -13,7 +13,18 @@ use mtproto_srv::key::ServerKey;
 
 fn test_key() -> Arc<ServerKey> {
     static KEY: OnceLock<Arc<ServerKey>> = OnceLock::new();
-    KEY.get_or_init(|| Arc::new(ServerKey::generate(&mut OsRandom::default()))).clone()
+    KEY.get_or_init(|| {
+        Arc::new(ServerKey::from_private_pem(include_str!("fixtures/test_key.pem")).expect("fixture key"))
+    })
+    .clone()
+}
+
+#[test]
+#[ignore = "generates a 2048-bit key in-process and takes several seconds"]
+fn generates_a_loadable_key() {
+    let key = ServerKey::generate(&mut OsRandom::default());
+    let loaded = ServerKey::from_private_pem(&key.to_private_pem()).expect("parse generated key");
+    assert_eq!(key.fingerprint(), loaded.fingerprint());
 }
 
 fn now() -> f64 {
@@ -105,11 +116,20 @@ fn completes_handshake_and_answers_ping() {
 
     let reply = read_abridged(&mut stream);
     let decrypted = decrypt_message(&result.auth_key, &reply, Side::Server).expect("decrypt reply");
-    match ServiceMessage::parse(decrypted.body()).expect("parse reply") {
-        ServiceMessage::Pong { msg_id: pong_msg_id, ping_id } => {
-            assert_eq!(pong_msg_id, msg_id);
-            assert_eq!(ping_id, 0x1234);
+    let parts: Vec<&[u8]> = match ServiceMessage::parse(decrypted.body()).expect("parse reply") {
+        ServiceMessage::Container(children) => children.into_iter().map(|child| child.body).collect(),
+        _ => vec![decrypted.body()],
+    };
+
+    let mut pong = None;
+    let mut acknowledged = Vec::new();
+    for part in parts {
+        match ServiceMessage::parse(part).expect("parse part") {
+            ServiceMessage::Pong { msg_id: pong_msg_id, ping_id } => pong = Some((pong_msg_id, ping_id)),
+            ServiceMessage::MsgsAck(ids) => acknowledged = ids,
+            other => panic!("unexpected service message {other:?}"),
         }
-        other => panic!("expected pong, got {other:?}"),
     }
+    assert_eq!(pong, Some((msg_id, 0x1234)));
+    assert_eq!(acknowledged, vec![msg_id]);
 }

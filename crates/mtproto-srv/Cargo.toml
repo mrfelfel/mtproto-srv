@@ -6,7 +6,7 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
-mtproto-core = { path = "../../mtproto-engine/crates/mtproto-core", features = ["test-support"] }
+mtproto-core = { path = "../../mtproto-engine/crates/mtproto-core" }
 getrandom = "=0.3.4"
 num-bigint = "=0.4.8"
 num-traits = "=0.2.19"

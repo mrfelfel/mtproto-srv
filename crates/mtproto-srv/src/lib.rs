@@ -3,6 +3,7 @@
 pub mod connection;
 pub mod handshake;
 pub mod key;
+pub mod session;
 pub mod transport;
 
 use std::net::{SocketAddr, TcpListener};

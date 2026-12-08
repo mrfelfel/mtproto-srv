@@ -35,11 +35,13 @@ load the existing key. A key made with `openssl genrsa -traditional 2048` loads 
 - A server-side auth-key handshake written here, not borrowed from the test
   harness: real RSA key of our own, freshly generated `pq` per handshake, and the
   full DH exchange through `dh_gen_ok`.
-- Encrypted message decoding and `ping` → `pong` replies.
+- An own session layer on the shared message primitives: encrypted packet
+  decoding, containers, content-message acknowledgement and `ping` → `pong`
+  replies.
 - An end-to-end test drives the client engine's handshake against the server and
-  verifies the encrypted ping answer.
+  checks the encrypted pong and the `msgs_ack` that answers the ping.
 
-`msgs_ack` and every other RPC are ignored for now.
+No RPC is implemented yet; everything except pings and acks is ignored.
 
 ## Status
 

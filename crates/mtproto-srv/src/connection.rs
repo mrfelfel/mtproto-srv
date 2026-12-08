@@ -3,15 +3,13 @@ use std::net::TcpStream;
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use mtproto_core::crypto::{OsRandom, Side};
-use mtproto_core::message::decrypt_message;
-use mtproto_core::test_support::server_peer::{Outgoing, ServerPeer};
-use mtproto_core::tl::mtproto::ServiceMessage;
+use mtproto_core::crypto::OsRandom;
 use mtproto_core::tl::{Writer, ids};
 use mtproto_core::transport::{FrameDecoder, Framing, Incoming, InputBuffer, encode_frame};
 
 use crate::handshake::{HandshakeError, ServerHandshake};
 use crate::key::ServerKey;
+use crate::session::{Outgoing, ServerSession};
 use crate::transport::detect_framing;
 
 const READ_CHUNK: usize = 8192;
@@ -42,7 +40,7 @@ pub fn serve(mut stream: TcpStream, key: Arc<ServerKey>) -> io::Result<()> {
     });
     let decoder = FrameDecoder::new(framing);
     let mut handshake = ServerHandshake::new(key);
-    let mut peer: Option<ServerPeer> = None;
+    let mut session: Option<ServerSession> = None;
 
     loop {
         let frame = match decoder.decode(&mut buffer) {
@@ -50,21 +48,22 @@ pub fn serve(mut stream: TcpStream, key: Arc<ServerKey>) -> io::Result<()> {
             Err(err) => return Err(io::Error::new(io::ErrorKind::InvalidData, err.to_string())),
         };
         let reply = match frame {
-            Some(Incoming::Packet(payload)) => {
-                if peer.is_some() {
-                    handle_encrypted(peer.as_mut().expect("checked above"), &payload)
-                } else {
+            Some(Incoming::Packet(payload)) => match session.take() {
+                Some(mut active) => {
+                    let reply = handle_encrypted(&mut active, &payload, now_seconds(), &mut rng)?;
+                    session = Some(active);
+                    reply
+                }
+                None => {
                     let reply = handshake
                         .handle(&payload, &mut rng)
                         .map_err(|err: HandshakeError| io::Error::new(io::ErrorKind::InvalidData, err.to_string()))?;
                     if let Some(outcome) = handshake.take_outcome() {
-                        let mut established = ServerPeer::new(outcome.auth_key, now_seconds());
-                        established.salt = outcome.salt;
-                        peer = Some(established);
+                        session = Some(ServerSession::new(outcome.auth_key, outcome.salt));
                     }
                     reply
                 }
-            }
+            },
             Some(_) => None,
             None => {
                 let read = stream.read(&mut chunk)?;
@@ -83,35 +82,41 @@ pub fn serve(mut stream: TcpStream, key: Arc<ServerKey>) -> io::Result<()> {
     }
 }
 
-fn handle_encrypted(peer: &mut ServerPeer, packet: &[u8]) -> Option<Vec<u8>> {
-    let decrypted = decrypt_message(&peer.auth_key, packet, Side::Client).ok()?;
-    let header = decrypted.header;
-    peer.session_id = header.session_id;
-    let body = decrypted.body();
-
-    let messages: Vec<(i64, Vec<u8>)> = match ServiceMessage::parse(body) {
-        Ok(ServiceMessage::Container(children)) => {
-            children.into_iter().map(|child| (child.msg_id, child.body.to_vec())).collect()
-        }
-        _ => vec![(header.msg_id, body.to_vec())],
-    };
-
+fn handle_encrypted(
+    session: &mut ServerSession,
+    packet: &[u8],
+    now: f64,
+    rng: &mut impl mtproto_core::crypto::SecureRandom,
+) -> io::Result<Option<Vec<u8>>> {
+    let messages = session
+        .decode(packet)
+        .map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err.to_string()))?;
     let mut replies = Vec::new();
-    for (msg_id, body) in messages {
-        let Some(constructor) = body.get(..4) else { continue };
-        let constructor = u32::from_le_bytes(constructor.try_into().expect("4 bytes"));
-        match constructor {
-            ids::PING | ids::PING_DELAY_DISCONNECT => {
-                let Some(ping_id) = body.get(4..12) else { continue };
+    let mut acknowledged = Vec::new();
+    for message in &messages {
+        if message.seq_no & 1 == 1 {
+            acknowledged.push(message.msg_id);
+        }
+        match message.constructor() {
+            Some(ids::PING) | Some(ids::PING_DELAY_DISCONNECT) => {
+                let Some(ping_id) = message.body.get(4..12) else { continue };
                 let mut writer = Writer::new();
                 writer.write_u32(ids::PONG);
-                writer.write_i64(msg_id);
+                writer.write_i64(message.msg_id);
                 writer.write_i64(i64::from_le_bytes(ping_id.try_into().expect("8 bytes")));
                 replies.push(Outgoing::Content(writer.into_inner()));
             }
             _ => {}
         }
     }
-
-    if replies.is_empty() { None } else { Some(peer.encode(replies)) }
+    if !acknowledged.is_empty() {
+        let mut writer = Writer::new();
+        writer.write_u32(ids::MSGS_ACK);
+        writer.write_i64_vector(&acknowledged);
+        replies.push(Outgoing::Service(writer.into_inner()));
+    }
+    if replies.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(session.seal(replies, now, rng)))
 }

@@ -53,7 +53,12 @@ impl ServerKey {
     }
 
     pub fn decrypt_block(&self, encrypted: &[u8]) -> Option<[u8; KEY_BYTES]> {
-        let raw = self.public.decrypt_with_private_exponent(&self.d, encrypted);
+        let modulus = BigUint::from_bytes_be(&self.public.modulus_be());
+        let value = BigUint::from_bytes_be(encrypted);
+        if value >= modulus {
+            return None;
+        }
+        let raw = value.modpow(&self.d, &modulus).to_bytes_be();
         if raw.len() > KEY_BYTES {
             return None;
         }
