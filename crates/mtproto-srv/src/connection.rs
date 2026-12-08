@@ -1,36 +1,30 @@
 use std::io::{self, Read, Write};
 use std::net::TcpStream;
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use mtproto_core::crypto::{SecureRandom, Side};
+use mtproto_core::crypto::{OsRandom, Side};
 use mtproto_core::message::decrypt_message;
 use mtproto_core::test_support::server_peer::{Outgoing, ServerPeer};
-use mtproto_core::test_support::{ServerHandshake, ServerHandshakeBehavior};
 use mtproto_core::tl::mtproto::ServiceMessage;
 use mtproto_core::tl::{Writer, ids};
-use mtproto_core::transport::{FrameDecoder, Incoming, InputBuffer, encode_frame};
+use mtproto_core::transport::{FrameDecoder, Framing, Incoming, InputBuffer, encode_frame};
 
+use crate::handshake::{HandshakeError, ServerHandshake};
+use crate::key::ServerKey;
 use crate::transport::detect_framing;
 
 const READ_CHUNK: usize = 8192;
-
-struct OsRandom;
-
-impl SecureRandom for OsRandom {
-    fn fill(&mut self, buffer: &mut [u8]) {
-        getrandom::fill(buffer).expect("os randomness");
-    }
-}
 
 fn now_seconds() -> f64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0.0, |elapsed| elapsed.as_secs_f64())
 }
 
-pub fn serve(mut stream: TcpStream) -> io::Result<()> {
+pub fn serve(mut stream: TcpStream, key: Arc<ServerKey>) -> io::Result<()> {
     stream.set_nodelay(true)?;
     let mut buffer = InputBuffer::new();
     let mut chunk = [0u8; READ_CHUNK];
-    let mut rng = OsRandom;
+    let mut rng = OsRandom::default();
 
     let framing = loop {
         if let Some(framing) = detect_framing(buffer.as_slice()) {
@@ -43,11 +37,11 @@ pub fn serve(mut stream: TcpStream) -> io::Result<()> {
         buffer.extend(&chunk[..read]);
     };
     buffer.consume(match framing {
-        mtproto_core::transport::Framing::Abridged => 1,
+        Framing::Abridged => 1,
         _ => 4,
     });
     let decoder = FrameDecoder::new(framing);
-    let mut handshake = ServerHandshake::new(ServerHandshakeBehavior { live_time: true, ..Default::default() });
+    let mut handshake = ServerHandshake::new(key);
     let mut peer: Option<ServerPeer> = None;
 
     loop {
@@ -60,10 +54,12 @@ pub fn serve(mut stream: TcpStream) -> io::Result<()> {
                 if peer.is_some() {
                     handle_encrypted(peer.as_mut().expect("checked above"), &payload)
                 } else {
-                    let reply = handshake.handle(&payload, &mut rng);
-                    if let Some(outcome) = handshake.outcome.take() {
+                    let reply = handshake
+                        .handle(&payload, &mut rng)
+                        .map_err(|err: HandshakeError| io::Error::new(io::ErrorKind::InvalidData, err.to_string()))?;
+                    if let Some(outcome) = handshake.take_outcome() {
                         let mut established = ServerPeer::new(outcome.auth_key, now_seconds());
-                        established.salt = outcome.server_salt;
+                        established.salt = outcome.salt;
                         peer = Some(established);
                     }
                     reply

@@ -200,8 +200,12 @@ dependencies = [
 name = "mtproto-srv"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "getrandom",
  "mtproto-core",
+ "num-bigint",
+ "num-traits",
+ "thiserror",
 ]
 
 [[package]]

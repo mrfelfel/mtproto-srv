@@ -1,13 +1,21 @@
 use std::io::{Read, Write};
 use std::net::TcpStream;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
+use mtproto_core::crypto::OsRandom;
 use mtproto_core::message::{decode_plain_message, encode_plain_message};
 use mtproto_core::tl::{Writer, ids};
 use mtproto_srv::Server;
+use mtproto_srv::key::ServerKey;
+
+fn test_key() -> Arc<ServerKey> {
+    static KEY: OnceLock<Arc<ServerKey>> = OnceLock::new();
+    KEY.get_or_init(|| Arc::new(ServerKey::generate(&mut OsRandom::default()))).clone()
+}
 
 fn start_server() -> String {
-    let server = Server::bind("127.0.0.1:0").expect("bind ephemeral");
+    let server = Server::bind("127.0.0.1:0", test_key()).expect("bind ephemeral");
     let addr = server.local_addr().expect("local addr").to_string();
     std::thread::spawn(move || {
         let _ = server.serve_forever();

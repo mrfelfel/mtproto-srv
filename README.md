@@ -20,22 +20,26 @@ written here.
 
 ```bash
 git clone --recurse-submodules https://github.com/mrfelfel/mtproto-srv.git
-cargo run -p mtproto-srv -- 127.0.0.1:2443
+cargo run -p mtproto-srv -- 127.0.0.1:2443 --key server.key
 ```
 
 The server speaks abridged, intermediate and padded-intermediate transports.
 
+On first start it generates a 2048-bit RSA key, writes it to `server.key` and the
+matching public key to `server.pub.pem`, then prints the fingerprint. Later starts
+load the existing key. A key made with `openssl genrsa -traditional 2048` loads too.
+
 ## What works so far
 
 - Transport detection and frame decoding for all three client transports.
-- Server-side auth-key handshake (`req_pq_multi` → `resPQ` → `req_DH_params` →
-  `server_DH_params` → `set_client_DH_params` → `dh_gen_ok`) on top of
-  `mtproto-core::test_support::ServerHandshake`.
+- A server-side auth-key handshake written here, not borrowed from the test
+  harness: real RSA key of our own, freshly generated `pq` per handshake, and the
+  full DH exchange through `dh_gen_ok`.
 - Encrypted message decoding and `ping` → `pong` replies.
-- `msgs_ack` and every other RPC are ignored for now.
+- An end-to-end test drives the client engine's handshake against the server and
+  verifies the encrypted ping answer.
 
-The handshake currently uses the engine's fixed test RSA key and fixed PQ;
-a configurable key and real PQ generation come next.
+`msgs_ack` and every other RPC are ignored for now.
 
 ## Status
 
