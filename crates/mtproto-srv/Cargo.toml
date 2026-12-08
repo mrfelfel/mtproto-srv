@@ -1,0 +1,13 @@
+[package]
+name = "mtproto-srv"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+mtproto-core = { path = "../../mtproto-engine/crates/mtproto-core", features = ["test-support"] }
+getrandom = "=0.3.4"
+
+[lints]
+workspace = true
